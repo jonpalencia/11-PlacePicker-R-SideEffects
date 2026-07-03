@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import Places from './components/Places.jsx';
 import { AVAILABLE_PLACES } from './data.js';
@@ -11,14 +11,31 @@ function App() {
   const modal = useRef();
   const selectedPlace = useRef();
   const [pickedPlaces, setPickedPlaces] = useState([]);
-  const [userPlaces, setUserPlaces] = useState([]);
+  const [availablePlaces, setAvailablePlaces] = useState([]);
+
+  //* Using the useEffect hook to handle side-effects (outside of React's reach e.g. fetching data from API, timers, etc...)
+  useEffect(() => {
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        console.log(`latitude: ${lat} - longitude: ${lng}`);
+        const currAvailableLocation = sortPlacesByDistance(
+          AVAILABLE_PLACES,
+          lat,
+          lng,
+        );
+        setAvailablePlaces(currAvailableLocation);
+      },
+      err => console.error(err),
+    );
+  }, []); // The empty array is the dependencies array use to compare if the array changes and if it changes it will re-render and not of it doesn't.
 
   //! This is an EXAMPLE of SIDE EFFECT! On this code below will produce an INFINITE LOOP!
-  navigator.geolocation.getCurrentPosition(pos => {
-    const { latitude: lat, longitude: lng } = pos.coords;
-    const currUserPlace = sortPlacesByDistance(AVAILABLE_PLACES, lat, lng);
-    // setUserPlaces(currUserPlace);  //? This line here will set the state after the position has been fetched and will re-render the app and thus will re-render this line again and again...
-  });
+  // navigator.geolocation.getCurrentPosition(pos => {
+  //   const { latitude: lat, longitude: lng } = pos.coords;
+  //   const currUserPlace = sortPlacesByDistance(AVAILABLE_PLACES, lat, lng);
+  //   // setAvailablePlaces(currUserPlace);  //? This line here will set the state after the position has been fetched and will re-render the app and thus will re-render this line again and again...
+  // });
 
   console.log('APP COMPONENT RENDERED...');
 
@@ -74,8 +91,9 @@ function App() {
         />
         <Places
           title="Available Places"
-          places={AVAILABLE_PLACES}
+          places={availablePlaces}
           onSelectPlace={handleSelectPlace}
+          fallbackText="Getting current location..."
         />
       </main>
     </>
