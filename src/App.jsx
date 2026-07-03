@@ -30,6 +30,7 @@ function App() {
   const selectedPlace = useRef();
   const [pickedPlaces, setPickedPlaces] = useState(storedPlaces);
   const [availablePlaces, setAvailablePlaces] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   //* Using the useEffect hook to handle side-effects (outside of React's reach e.g. fetching data from API, timers, etc...)
   useEffect(() => {
@@ -57,12 +58,14 @@ function App() {
   console.log('APP COMPONENT RENDER...');
 
   function handleStartRemovePlace(id) {
-    modal.current.open();
+    // modal.current.open();
+    setIsModalOpen(true);
     selectedPlace.current = id;
   }
 
   function handleStopRemovePlace() {
-    modal.current.close();
+    // modal.current.close();
+    setIsModalOpen(false);
   }
 
   function handleSelectPlace(id) {
@@ -85,7 +88,8 @@ function App() {
     setPickedPlaces(prevPickedPlaces =>
       prevPickedPlaces.filter(place => place.id !== selectedPlace.current),
     );
-    modal.current.close();
+    // modal.current.close();
+    setIsModalOpen(false);
 
     const storedIDs = JSON.parse(localStorage.getItem('selectedPlaces')) || [];
     removeStoredPlaces(selectedPlace.current);
@@ -94,7 +98,7 @@ function App() {
 
   return (
     <>
-      <Modal ref={modal}>
+      <Modal open={isModalOpen} onClose={handleStopRemovePlace}>
         <DeleteConfirmation
           onCancel={handleStopRemovePlace}
           onConfirm={handleRemovePlace}
