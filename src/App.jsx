@@ -7,10 +7,28 @@ import Modal from './components/Modal.jsx';
 import DeleteConfirmation from './components/DeleteConfirmation.jsx';
 import logoImg from './assets/logo.png';
 
+// localStorage.clear('selectedPlaces');
+
+//* Perfect example of a side-effect that does not need useEffect() hook. Because the effect is not an asynchrounous operation tasks like getting or setting a localStorage API.
+const storedIDs = JSON.parse(localStorage.getItem('selectedPlaces')) || [];
+const storedPlaces = storedIDs.map(id =>
+  AVAILABLE_PLACES.find(place => place.id === id),
+);
+
+const addStoredPlaces = function (id) {
+  if (storedIDs.indexOf(id) === -1) {
+    localStorage.setItem('selectedPlaces', JSON.stringify([id, ...storedIDs])); // prettier-ignore
+  }
+};
+
+const removeStoredPlaces = function (selectedCurrentPlace) {
+  localStorage.setItem('selectedPlaces', JSON.stringify(storedIDs.filter(id => id !== selectedCurrentPlace))) // prettier-ignore
+};
+
 function App() {
   const modal = useRef();
   const selectedPlace = useRef();
-  const [pickedPlaces, setPickedPlaces] = useState([]);
+  const [pickedPlaces, setPickedPlaces] = useState(storedPlaces);
   const [availablePlaces, setAvailablePlaces] = useState([]);
 
   //* Using the useEffect hook to handle side-effects (outside of React's reach e.g. fetching data from API, timers, etc...)
@@ -18,7 +36,6 @@ function App() {
     navigator.geolocation.getCurrentPosition(
       pos => {
         const { latitude: lat, longitude: lng } = pos.coords;
-        console.log(`latitude: ${lat} - longitude: ${lng}`);
         const currAvailableLocation = sortPlacesByDistance(
           AVAILABLE_PLACES,
           lat,
@@ -37,7 +54,7 @@ function App() {
   //   // setAvailablePlaces(currUserPlace);  //? This line here will set the state after the position has been fetched and will re-render the app and thus will re-render this line again and again...
   // });
 
-  console.log('APP COMPONENT RENDERED...');
+  console.log('APP COMPONENT RENDER...');
 
   function handleStartRemovePlace(id) {
     modal.current.open();
@@ -56,6 +73,12 @@ function App() {
       const place = AVAILABLE_PLACES.find(place => place.id === id);
       return [place, ...prevPickedPlaces];
     });
+
+    addStoredPlaces(id);
+    // const storedIDs = JSON.parse(localStorage.getItem('selectedPlaces')) || []; // prettier-ignore
+    // if (storedIDs.indexOf(id) === -1) {
+    //   localStorage.setItem('selectedPlaces', JSON.stringify([id, ...storedIDs])); // prettier-ignore
+    // }
   }
 
   function handleRemovePlace() {
@@ -63,6 +86,10 @@ function App() {
       prevPickedPlaces.filter(place => place.id !== selectedPlace.current),
     );
     modal.current.close();
+
+    const storedIDs = JSON.parse(localStorage.getItem('selectedPlaces')) || [];
+    removeStoredPlaces(selectedPlace.current);
+    // localStorage.setItem('selectedPlaces', JSON.stringify(storedIDs.filter(id => id !== selectedPlace.current))) // prettier-ignore
   }
 
   return (
