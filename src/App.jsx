@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 
 import Places from './components/Places.jsx';
 import { AVAILABLE_PLACES } from './data.js';
+import { sortPlacesByDistance } from './loc.js';
 import Modal from './components/Modal.jsx';
 import DeleteConfirmation from './components/DeleteConfirmation.jsx';
 import logoImg from './assets/logo.png';
@@ -10,6 +11,16 @@ function App() {
   const modal = useRef();
   const selectedPlace = useRef();
   const [pickedPlaces, setPickedPlaces] = useState([]);
+  const [userPlaces, setUserPlaces] = useState([]);
+
+  //! This is an EXAMPLE of SIDE EFFECT! On this code below will produce an INFINITE LOOP!
+  navigator.geolocation.getCurrentPosition(pos => {
+    const { latitude: lat, longitude: lng } = pos.coords;
+    const currUserPlace = sortPlacesByDistance(AVAILABLE_PLACES, lat, lng);
+    // setUserPlaces(currUserPlace);  //? This line here will set the state after the position has been fetched and will re-render the app and thus will re-render this line again and again...
+  });
+
+  console.log('APP COMPONENT RENDERED...');
 
   function handleStartRemovePlace(id) {
     modal.current.open();
