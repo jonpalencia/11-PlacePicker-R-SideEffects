@@ -1,18 +1,33 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+
+const TIMER = 3000;
 
 export default function DeleteConfirmation({ onConfirm, onCancel }) {
+  const [remainingTime, setRemainingTime] = useState(TIMER);
+
   useEffect(() => {
-    let sec = 1;
-    const timer = setTimeout(() => {
-      onConfirm();
-      console.log(`TIMER SET: ${++sec}`);
-    }, 3000);
+    const interval = setInterval(() => {
+      console.log('INTERVAL');
+      setRemainingTime(prev => prev - 10);
+    }, 10);
 
     return () => {
-      console.log('clean-up');
-      clearTimeout(timer);
+      clearInterval(interval);
+      console.log('clean interval...');
     };
   }, []);
+
+  useEffect(() => {
+    console.log('TIMER SET');
+    const timer = setTimeout(() => {
+      onConfirm();
+    }, TIMER);
+
+    return () => {
+      clearTimeout(timer);
+      console.log('cleanup render');
+    };
+  }, [onConfirm]);
 
   return (
     <div id="delete-confirmation">
@@ -26,6 +41,7 @@ export default function DeleteConfirmation({ onConfirm, onCancel }) {
           Yes
         </button>
       </div>
+      <progress value={remainingTime} max={TIMER}></progress>
     </div>
   );
 }
