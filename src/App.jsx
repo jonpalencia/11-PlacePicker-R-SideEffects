@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import Places from './components/Places.jsx';
 import { AVAILABLE_PLACES } from './data.js';
@@ -7,23 +7,11 @@ import Modal from './components/Modal.jsx';
 import DeleteConfirmation from './components/DeleteConfirmation.jsx';
 import logoImg from './assets/logo.png';
 
-// localStorage.clear('selectedPlaces');
-
 //* Perfect example of a side-effect that does not need useEffect() hook. Because the effect is not an asynchrounous operation tasks like getting or setting a localStorage API.
 const storedIDs = JSON.parse(localStorage.getItem('selectedPlaces')) || [];
 const storedPlaces = storedIDs.map(id =>
   AVAILABLE_PLACES.find(place => place.id === id),
 );
-
-const addStoredPlaces = function (id) {
-  if (storedIDs.indexOf(id) === -1) {
-    localStorage.setItem('selectedPlaces', JSON.stringify([id, ...storedIDs])); // prettier-ignore
-  }
-};
-
-const removeStoredPlaces = function (selectedCurrentPlace) {
-  localStorage.setItem('selectedPlaces', JSON.stringify(storedIDs.filter(id => id !== selectedCurrentPlace))) // prettier-ignore
-};
 
 function App() {
   const modal = useRef();
@@ -55,8 +43,6 @@ function App() {
   //   // setAvailablePlaces(currUserPlace);  //? This line here will set the state after the position has been fetched and will re-render the app and thus will re-render this line again and again...
   // });
 
-  console.log('APP COMPONENT RENDER...');
-
   function handleStartRemovePlace(id) {
     // modal.current.open();
     setIsModalOpen(true);
@@ -74,27 +60,24 @@ function App() {
         return prevPickedPlaces;
       }
       const place = AVAILABLE_PLACES.find(place => place.id === id);
-      return [place, ...prevPickedPlaces];
+      console.log(place);
+      return [...prevPickedPlaces, place];
     });
 
-    addStoredPlaces(id);
-    // const storedIDs = JSON.parse(localStorage.getItem('selectedPlaces')) || []; // prettier-ignore
-    // if (storedIDs.indexOf(id) === -1) {
-    //   localStorage.setItem('selectedPlaces', JSON.stringify([id, ...storedIDs])); // prettier-ignore
-    // }
+    const storedIDs = JSON.parse(localStorage.getItem('selectedPlaces')) || [];
+    if (storedIDs.indexOf(id) === -1) {
+      localStorage.setItem('selectedPlaces', JSON.stringify([id, ...storedIDs])); // prettier-ignore
+    }
   }
 
-  function handleRemovePlace() {
+  const handleRemovePlace = useCallback(function handleRemovePlace() {
     setPickedPlaces(prevPickedPlaces =>
       prevPickedPlaces.filter(place => place.id !== selectedPlace.current),
     );
-    // modal.current.close();
     setIsModalOpen(false);
-
     const storedIDs = JSON.parse(localStorage.getItem('selectedPlaces')) || [];
-    removeStoredPlaces(selectedPlace.current);
-    // localStorage.setItem('selectedPlaces', JSON.stringify(storedIDs.filter(id => id !== selectedPlace.current))) // prettier-ignore
-  }
+    localStorage.setItem('selectedPlaces', JSON.stringify(storedIDs.filter(id => id !== selectedPlace.current))) // prettier-ignore
+  }, []);
 
   return (
     <>
