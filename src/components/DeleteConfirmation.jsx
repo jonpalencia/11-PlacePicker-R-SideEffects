@@ -1,4 +1,19 @@
+import { useEffect } from 'react';
+
 export default function DeleteConfirmation({ onConfirm, onCancel }) {
+  useEffect(() => {
+    let sec = 1;
+    const timer = setTimeout(() => {
+      onConfirm();
+      console.log(`TIMER SET: ${++sec}`);
+    }, 3000);
+
+    return () => {
+      console.log('clean-up');
+      clearTimeout(timer);
+    };
+  }, []);
+
   return (
     <div id="delete-confirmation">
       <h2>Are you sure?</h2>
